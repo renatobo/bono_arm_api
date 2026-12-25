@@ -128,6 +128,9 @@ jobs:
           ./build.sh
           mkdir plugin-check-build
           unzip -q dist/bono_arm_api-*.zip -d plugin-check-build
+      - name: Run the check site on PHP 8.4
+        run: |
+          echo '{ "phpVersion": "8.4" }' > .wp-env.override.json
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
         with:
           build-dir: ./plugin-check-build/bono-arm-api
