@@ -1,20 +1,20 @@
 # Bono API for ARMember
 
-[![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-21759B?logo=wordpress&logoColor=white)](https://wordpress.org/)
-[![Tested up to](https://img.shields.io/badge/Tested%20up%20to-7.1-21759B?logo=wordpress&logoColor=white)](https://wordpress.org/)
+[![WordPress](https://img.shields.io/badge/WordPress-7.2%2B-21759B?logo=wordpress&logoColor=white)](https://wordpress.org/)
+[![Tested up to](https://img.shields.io/badge/Tested%20up%20to-7.2-21759B?logo=wordpress&logoColor=white)](https://wordpress.org/)
 [![Release](https://img.shields.io/github/v/release/renatobo/bono_arm_api?label=release)](https://github.com/renatobo/bono_arm_api/releases)
 [![License: GPL v2 or later](https://img.shields.io/badge/License-GPL%20v2%20or%20later-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
 WordPress plugin that exposes protected REST API endpoints for ARMember payment logs, admin-triggered member activation, and guarded member deletion.
 
-Current version: `2.3.2`
+Current version: `2.4.0`
 
 ## Quick start
 
 1. Copy this plugin to your WordPress plugins folder.
 2. Activate **Bono API for ARMember**.
-3. Go to **Settings -> Bono ARM API**.
-4. Enable **List of Transactions**.
+3. Go to **Settings → ARMember BonoAPI**.
+4. Enable **Payment endpoints**.
 5. Create a WordPress **Application Password** for an administrator user.
 6. Call the endpoint:
 
@@ -42,7 +42,7 @@ curl -u your_username:your_app_password \
 
 ## Requirements
 
-- WordPress `6.9+` (tested through WordPress `7.1`)
+- WordPress `7.2+`
 - PHP `7.4+`
 - ARMember or ARMember Lite installed and active (either satisfies the requirement)
 - HTTPS-enabled site (recommended for secure API auth)
@@ -64,10 +64,10 @@ If ARMember is unavailable at request time, the endpoint returns `status: 0` wit
 
 1. Upload the plugin folder to `/wp-content/plugins/`.
 2. Activate it from **Plugins** in wp-admin.
-3. Open **Settings -> Bono ARM API**.
-4. Enable the **List of Transactions** option.
-5. Enable **Activate Member** if you want to expose the activation route.
-6. Enable **Delete Member** if you want to expose the deletion route.
+3. Open **Settings → ARMember BonoAPI**.
+4. Enable the **Payment endpoints** option.
+5. Enable **Member activation endpoints** if you want to expose the activation route.
+6. Enable **Member deletion endpoints** if you want to expose the deletion route.
 7. Install **Git Updater** if you want this site to track GitHub releases, which is the primary distribution channel for this plugin.
 
 ## Packaging
@@ -441,7 +441,7 @@ fields also identify `data.field`, without returning credentials or raw member m
 
 ## Badge API
 
-Enable **Badge endpoints** in Settings → Bono API. All badge routes require normal WordPress authentication and `bono_arm_api_manage_badges`, granted to administrators by default. The feature is disabled by default and requires ARMember badge support (inspected against Pro 8.1.1).
+Enable **Badge endpoints** in Settings → ARMember BonoAPI. All badge routes require normal WordPress authentication and `bono_arm_api_manage_badges`, granted to administrators by default. The feature is disabled by default and requires ARMember badge support (inspected against Pro 8.1.1).
 
 | Method | Route (under `/wp-json/bono_armember/v2`) | Purpose |
 | --- | --- | --- |

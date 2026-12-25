@@ -10,15 +10,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Adapter for the inspected ARMember Pro 8.1.1 Edit Member renewal transition. */
 class Renewal_Gateway {
+	/** The only ARMember Pro release whose renewal transition has been inspected. */
+	const SUPPORTED_ARMEMBER_VERSION = '8.1.1';
+
 	private $repository;
 
 	public function __construct( Renewal_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
+	/** Installed ARMember Pro version, or an empty string when Pro is not loaded. */
+	public static function armember_version() {
+		return defined( 'MEMBERSHIP_VERSION' ) ? (string) MEMBERSHIP_VERSION : '';
+	}
+
+	/** Whether the installed ARMember Pro release is the one renewals were written against. */
+	public static function version_supported() {
+		return self::SUPPORTED_ARMEMBER_VERSION === self::armember_version();
+	}
+
 	private function available() {
 		global $arm_members_class, $arm_payment_gateways, $arm_global_settings, $arm_subscription_plans, $arm_restriction;
-		if ( ! defined( 'MEMBERSHIP_VERSION' ) || '8.1.1' !== MEMBERSHIP_VERSION || ! class_exists( 'ARM_Plan' ) || ! $this->repository->armember_available() ) {
+		if ( ! self::version_supported() || ! class_exists( 'ARM_Plan' ) || ! $this->repository->armember_available() ) {
 			return false;
 		}
 		foreach ( array( 'arm_get_user_meta', 'arm_update_user_meta', 'arm_set_member_status', 'arm_maybe_unserialize' ) as $function ) {

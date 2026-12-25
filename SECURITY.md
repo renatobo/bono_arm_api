@@ -4,7 +4,7 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.2.x   | :white_check_mark: |
+| 2.3.x   | :white_check_mark: |
 
 ## Security Model
 

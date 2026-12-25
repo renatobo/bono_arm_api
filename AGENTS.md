@@ -92,7 +92,7 @@ vendor/bin/phpcbf   # auto-fix
 
 PHPUnit needs the WP test library and will fail locally without it:
 `WP_TESTS_DIR=/tmp/wordpress-tests-lib vendor/bin/phpunit`. CI is the real gate
-(`.github/workflows/quality.yml`: phpcs, PHP 7.4-8.5 lint, WP 6.9 + 7.1 integration,
+(`.github/workflows/quality.yml`: phpcs, PHP 8.4-8.5 lint, WP 7.2 integration,
 official Plugin Check). It triggers on pull requests and pushes to `main`/`wp7` only, so a
 branch push alone runs nothing: open the PR to get CI.
 
@@ -104,7 +104,7 @@ branch push alone runs nothing: open the PR to get CI.
 - `includes/REST/` — `V1_Controller` (legacy envelope, frozen), `V2_*` (schema-first)
 - `includes/ARMember/` — ARMember integration gateways, including renewal settlement
 - `includes/Infrastructure/` — payment and renewal repositories own database access
-- `includes/Admin/Settings_Page.php` — the single admin screen
+- `includes/Admin/Settings_Page.php` — Settings → ARMember BonoAPI and its Plugins-row Settings link
 
 ## Gotchas
 
