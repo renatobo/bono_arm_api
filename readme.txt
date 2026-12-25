@@ -1,10 +1,10 @@
 === Bono API for ARMember ===
 Contributors: renatobo
 Tags: membership, subscriptions, payments, api, rest-api
-Requires at least: 6.9
-Tested up to: 7.1
-Stable tag: 2.3.2
-Requires PHP: 7.4
+Requires at least: 7.2
+Tested up to: 7.2
+Stable tag: 2.4.0
+Requires PHP: 8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,9 +55,9 @@ Automatic updates:
 
 1. Upload the plugin folder to `/wp-content/plugins/`.
 2. Activate the plugin from wp-admin -> Plugins.
-3. Go to Settings -> Bono ARM API.
-4. Enable "List of Transactions".
-5. Enable "Activate Member" if you want to expose the activation route.
+3. Go to Settings > ARMember BonoAPI.
+4. Enable "Payment endpoints".
+5. Enable "Member activation endpoints" if you want to expose the activation route.
 6. Install and activate Git Updater for one-click updates from GitHub releases.
 
 == Usage ==
@@ -104,6 +104,10 @@ The plugin includes checked-in API artifacts at:
 The repository includes both versioned OpenAPI contracts and the v1 Postman collection.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+* Requires WordPress 7.2 and PHP 8.4. Sites on older versions keep the previous release.
+Declares WordPress 7.2 compatibility.
 
 = 2.3.2 =
 Corrects production branch migration for newer Git Updater versions. If a cached source download fails with Unsupported Media Type, refresh Git Updater data or upload this release ZIP and replace the existing plugin.
@@ -156,10 +160,10 @@ Clarifies GitHub-first distribution with Git Updater metadata and aligns admin a
 == Frequently Asked Questions ==
 
 = Who can access the endpoint? =
-Administrators receive `bono_arm_api_read_payments`, `bono_arm_api_read_payer_details`, `bono_arm_api_activate_members`, and `bono_arm_api_delete_members` once, on activation or on the first update that introduces them, and the plugin removes them again on deactivation. Removing a capability from the administrator role sticks across updates. Integrations can be granted only the capabilities they require. Member deletion also requires WordPress permission to delete the target user. Uninstall removes the capabilities from every role.
+Administrators receive `bono_arm_api_read_payments`, `bono_arm_api_read_payer_details`, `bono_arm_api_activate_members`, `bono_arm_api_delete_members`, `bono_arm_api_renew_members`, and `bono_arm_api_manage_badges` once, on activation or on the first update that introduces them, and the plugin removes them again on deactivation. Removing a capability from the administrator role sticks across updates. Integrations can be granted only the capabilities they require. Member deletion also requires WordPress permission to delete the target user. Uninstall removes the capabilities from every role.
 
 = How can I disable the endpoint? =
-Go to Settings -> Bono ARM API and uncheck the endpoint toggle you want to disable.
+Go to Settings > ARMember BonoAPI and uncheck the endpoint toggle you want to disable.
 
 = What does the activation endpoint do? =
 It activates the specified ARMember member by setting them to active status, clears any activation key, and can optionally send ARMember's manual activation email. Users without an ARMember member record get a 404.
@@ -179,6 +183,12 @@ ARMember does not index `arm_invoice_id`, so each request scans the whole paymen
 The API responds with `status: 0` and a message indicating that ARMember must be installed and active.
 
 == Changelog ==
+
+= 2.4.0 =
+* Process renewal erasure in bounded batches and report journal read failures during privacy requests. Requires WordPress 7.2 and PHP 8.4.
+* Declare WordPress 7.2 compatibility.
+* Refresh Composer development tooling and add WordPress 7.2 to the REST and Plugin Check CI coverage.
+* Show on the settings page when the installed ARMember version is not the one renewals support, and report `renewals_enabled` and `renewals_supported` from the status ability.
 
 = 2.3.2 =
 * Migrates the resolved Git Updater repository objects before remote checks and update generation.
@@ -320,7 +330,7 @@ For an ambiguous suspended target, 422 bono_arm_api_unsupported_subscription inc
 
 == Badge API ==
 
-Enable Badge endpoints in Settings > Bono API. Disabled by default; requires ARMember badge support (inspected Pro 8.1.1), WordPress authentication and bono_arm_api_manage_badges, granted to administrators by default.
+Enable Badge endpoints in Settings > ARMember BonoAPI. Disabled by default; requires ARMember badge support (inspected Pro 8.1.1), WordPress authentication and bono_arm_api_manage_badges, granted to administrators by default.
 
 GET /wp-json/bono_armember/v2/badges lists available definitions (badge_id, name, icon). GET /wp-json/bono_armember/v2/members/{user_id}/badges lists stored assignments, including automatic awards whose display may be suppressed. PUT /wp-json/bono_armember/v2/members/{user_id}/badges/{badge_id} assigns a badge if absent. DELETE the same route removes every award of that badge for this user. Neither mutation needs a body. Both return 200 with user_id, badge_id, assigned and changed; repeats return changed=false. PUT treats an existing automatic award as assigned.
 

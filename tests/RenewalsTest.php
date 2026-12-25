@@ -189,6 +189,46 @@ final class RenewalsTest extends WP_UnitTestCase {
 		$this->assertSame( 'self_renewal', $this->request()->get_data()['data']['reason'] );
 	}
 
+	public function test_privacy_cursor_skips_retained_rows_without_skipping_later_membership_data() {
+		global $wpdb;
+		$email = get_userdata( $this->member )->user_email;
+		for ( $i = 1; $i <= 101; ++$i ) {
+			$hash = hash( 'sha256', 'privacy-' . $i );
+			$this->assertSame( 1, $wpdb->insert( $wpdb->prefix . 'bono_arm_renewals', array(
+				'operation_id' => sprintf( 'privacy-%03d', $i ),
+				'key_hash' => $hash, 'command_hash' => $hash, 'payment_hash' => $hash, 'cycle_hash' => $hash,
+				'user_id' => $this->member, 'actor_id' => $this->actor, 'plan_id' => 1,
+				'state' => 1 === $i ? 'needs_reconciliation' : 'completed',
+				'payload' => '{"personal":true}', 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00',
+			) ) );
+		}
+		$this->assertFalse( BonoArmApi\Privacy::erase( $email )['done'] );
+		$this->assertSame( array( 'page' => 2, 'after' => 'privacy-100' ), get_transient( 'bono_arm_api_privacy_cursor_' . $this->member ) );
+		$this->assertSame( $this->member, (int) $this->repository->get( 'privacy-101' )['user_id'] );
+		$this->assertTrue( BonoArmApi\Privacy::erase( $email, 2 )['done'] );
+		$this->assertSame( $this->member, (int) $this->repository->get( 'privacy-001' )['user_id'] );
+		$this->assertSame( 0, (int) $this->repository->get( 'privacy-101' )['user_id'] );
+		$this->assertSame( $hash, $this->repository->get( 'privacy-101' )['payment_hash'] );
+		$this->assertWPError( BonoArmApi\Privacy::erase( $email, 2 ) );
+	}
+
+	public function test_failed_privacy_query_stops_export_and_erasure() {
+		global $wpdb;
+		$email = get_userdata( $this->member )->user_email;
+		$fail = static function ( $sql ) {
+			return false !== strpos( $sql, 'JSON_EXTRACT(payload' ) ? 'SELECT * FROM bono_missing_privacy_fixture' : $sql;
+		};
+		$previous = $wpdb->suppress_errors();
+		add_filter( 'query', $fail );
+		try {
+			$this->assertWPError( BonoArmApi\Privacy::export( $email ) );
+			$this->assertWPError( BonoArmApi\Privacy::erase( $email ) );
+		} finally {
+			remove_filter( 'query', $fail );
+			$wpdb->suppress_errors( $previous );
+		}
+	}
+
 	public function test_privacy_erasure_preserves_reservations_and_blocks_replay() {
 		$body = $this->commit_body();
 		$response = $this->request( $body );

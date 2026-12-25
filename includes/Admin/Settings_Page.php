@@ -1,6 +1,7 @@
 <?php
 namespace BonoArmApi\Admin;
 
+use BonoArmApi\ARMember\Renewal_Gateway;
 use BonoArmApi\Capabilities;
 use BonoArmApi\Infrastructure\Payment_Repository;
 
@@ -134,6 +135,32 @@ final class Settings_Page {
 					?>
 				</p>
 			</div>
+
+			<?php if ( $tables_exist && ! Renewal_Gateway::version_supported() ) : ?>
+				<?php $renewals_enabled = (bool) get_option( BONO_ARM_API_OPTION_ENABLE_MEMBER_RENEWALS, false ); ?>
+				<div class="notice inline <?php echo $renewals_enabled ? 'notice-warning' : 'notice-info'; ?>">
+					<p>
+						<?php
+						echo '' === Renewal_Gateway::armember_version()
+							? esc_html(
+								sprintf(
+									/* translators: %s: Supported ARMember version. */
+									__( 'Renewal endpoints require the premium ARMember plugin at version %s, which is not active. Renewal requests return Service Unavailable.', 'bono-arm-api' ),
+									Renewal_Gateway::SUPPORTED_ARMEMBER_VERSION
+								)
+							)
+							: esc_html(
+								sprintf(
+									/* translators: 1: Supported ARMember version, 2: Installed ARMember version. */
+									__( 'Renewal endpoints support ARMember %1$s only. This site runs ARMember %2$s, so renewal requests return Service Unavailable.', 'bono-arm-api' ),
+									Renewal_Gateway::SUPPORTED_ARMEMBER_VERSION,
+									Renewal_Gateway::armember_version()
+								)
+							);
+						?>
+					</p>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $tables_exist && ! $this->repository->invoice_index_exists( true ) ) : ?>
 				<?php $index_sql_id = 'bono-arm-api-index-sql'; ?>

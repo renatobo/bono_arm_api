@@ -1,6 +1,7 @@
 <?php
 namespace BonoArmApi;
 
+use BonoArmApi\ARMember\Renewal_Gateway;
 use BonoArmApi\Infrastructure\Payment_Repository;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,6 +40,8 @@ final class Abilities {
 						'payments_enabled'   => array( 'type' => 'boolean' ),
 						'activation_enabled' => array( 'type' => 'boolean' ),
 						'deletion_enabled'   => array( 'type' => 'boolean' ),
+						'renewals_enabled'   => array( 'type' => 'boolean' ),
+						'renewals_supported' => array( 'type' => 'boolean' ),
 					),
 				),
 				'execute_callback'    => static function () use ( $repository ) {
@@ -47,6 +50,8 @@ final class Abilities {
 						'payments_enabled'   => (bool) get_option( BONO_ARM_API_OPTION_ENABLE_TRANSACTIONS, false ),
 						'activation_enabled' => (bool) get_option( BONO_ARM_API_OPTION_ENABLE_MEMBER_ACTIVATION, false ),
 						'deletion_enabled'   => (bool) get_option( BONO_ARM_API_OPTION_ENABLE_MEMBER_DELETE, false ),
+						'renewals_enabled'   => (bool) get_option( BONO_ARM_API_OPTION_ENABLE_MEMBER_RENEWALS, false ),
+						'renewals_supported' => Renewal_Gateway::version_supported(),
 					);
 				},
 				'permission_callback' => static function () {

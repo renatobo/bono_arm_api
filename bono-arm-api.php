@@ -3,9 +3,9 @@
 Plugin Name: Bono API for ARMember
 Plugin URI: https://github.com/renatobo/bono_arm_api
 Description: Capability-controlled REST API access to ARMember payment logs and member management.
-Version: 2.3.2
-Requires at least: 6.9
-Requires PHP: 7.4
+Version: 2.4.0
+Requires at least: 7.2
+Requires PHP: 8.4
 Author: Renato Bonomini
 Author URI: https://github.com/renatobo
 Text Domain: bono-arm-api
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BONO_ARM_API_VERSION', '2.3.2' );
+define( 'BONO_ARM_API_VERSION', '2.4.0' );
 define( 'BONO_ARM_API_FILE', __FILE__ );
 define( 'BONO_ARM_API_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BONO_ARM_API_URL', plugin_dir_url( __FILE__ ) );

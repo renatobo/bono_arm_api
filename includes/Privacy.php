@@ -25,6 +25,9 @@ final class Privacy {
 	public static function export( $email, $page = 1 ) {
 		$user = get_user_by( 'email', $email );
 		$rows = $user ? ( new Infrastructure\Renewal_Repository() )->privacy_rows( $user->ID, $page ) : array();
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
 		$data = array();
 		foreach ( $rows as $row ) {
 			// Operators receive their audit identifiers, not another member's payer details.
@@ -51,46 +54,63 @@ final class Privacy {
 	public static function erase( $email, $page = 1 ) {
 		$user       = get_user_by( 'email', $email );
 		$repository = new Infrastructure\Renewal_Repository();
-		// Capture the stable operation list once; removing identifiers changes query pagination.
-		$key = 'bono_arm_api_privacy_' . hash( 'sha256', $email );
-		if ( 1 === (int) $page ) {
-			$ids = array();
-			for ( $batch = 1; $user; ++$batch ) {
-				$rows = $repository->privacy_rows( $user->ID, $batch );
-				$ids  = array_merge( $ids, array_column( $rows, 'operation_id' ) );
-				if ( count( $rows ) < 100 ) {
-					break; }
-			}
-			set_transient( $key, $ids, HOUR_IN_SECONDS );
-		}
-		$ids = get_transient( $key );
-		if ( false === $ids && $page > 1 ) {
+		if ( ! $user ) {
 			return array(
 				'items_removed'  => false,
-				'items_retained' => true,
-				'messages'       => array( __( 'The erasure session expired. Restart the privacy erasure request.', 'bono-arm-api' ) ),
+				'items_retained' => false,
+				'messages'       => array(),
 				'done'           => true,
 			);
 		}
+		// Erasure changes the matching set. Seek past the last processed ID, including retained rows.
+		$page  = max( 1, (int) $page );
+		$key   = 'bono_arm_api_privacy_cursor_' . $user->ID;
+		$after = '';
+		if ( $page > 1 ) {
+			$cursor = get_transient( $key );
+			if ( ! isset( $cursor['page'], $cursor['after'] ) || $page !== $cursor['page'] ) {
+				return $repository::privacy_error();
+			}
+			$after = $cursor['after'];
+		} else {
+			delete_transient( $key );
+		}
+		$rows = $repository->privacy_rows( $user->ID, 1, $after );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
 		$removed  = false;
 		$retained = false;
-		foreach ( array_slice( (array) $ids, max( 0, $page - 1 ) * 100, 100 ) as $id ) {
-			$row  = $repository->get( $id );
-			$lock = $row ? $repository->lock( 'member:' . $row['user_id'] ) : false;
-			if ( ! $user || ! $lock ) {
+		foreach ( $rows as $row ) {
+			$id   = $row['operation_id'];
+			$lock = $repository->lock( 'member:' . $row['user_id'] );
+			if ( ! $lock ) {
 				$retained = true;
 				continue; }
 			try {
-				if ( $repository->erase_personal_details( $repository->get( $id ), $user->ID ) ) {
+				$current = $repository->get( $id );
+				if ( ! $current ) {
+					return $repository::privacy_error();
+				}
+				if ( $repository->erase_personal_details( $current, $user->ID ) ) {
 					$removed = true;
 				} else {
 					$retained = true; }
 			} finally {
 				$repository->unlock( $lock ); }
 		}
-		$done = $page * 100 >= count( (array) $ids );
+		$done = count( $rows ) < 100;
 		if ( $done ) {
-			delete_transient( $key ); }
+			delete_transient( $key );
+		} else {
+			$cursor = array(
+				'page'  => $page + 1,
+				'after' => $id,
+			);
+			if ( ! set_transient( $key, $cursor, HOUR_IN_SECONDS ) && get_transient( $key ) !== $cursor ) {
+				return $repository::privacy_error();
+			}
+		}
 		return array(
 			'items_removed'  => $removed,
 			'items_retained' => $retained || $removed,

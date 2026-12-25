@@ -215,15 +215,22 @@ class Renewal_Repository {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	}
 
-	public function privacy_rows( $user_id, $page = 1 ) {
+	public function privacy_rows( $user_id, $page = 1, $after = '' ) {
 		global $wpdb;
 		if ( '1' !== get_option( 'bono_arm_api_renewals_schema' ) ) {
 			return array();
 		}
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Privacy requests require current journal records.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE user_id = %d OR actor_id = %d OR JSON_EXTRACT(payload, '$.resolution.actor_id') = %d ORDER BY operation_id LIMIT 100 OFFSET %d", $this->table(), $user_id, $user_id, $user_id, max( 0, $page - 1 ) * 100 ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE operation_id > %s AND (user_id = %d OR actor_id = %d OR JSON_EXTRACT(payload, '$.resolution.actor_id') = %d) ORDER BY operation_id LIMIT 100 OFFSET %d", $this->table(), $after, $user_id, $user_id, $user_id, max( 0, $page - 1 ) * 100 ), ARRAY_A );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+		if ( ! is_array( $rows ) || $wpdb->last_error ) {
+			return self::privacy_error();
+		}
 		return array_map( array( $this, 'decode' ), $rows );
+	}
+
+	public static function privacy_error() {
+		return new \WP_Error( 'bono_privacy_failed', __( 'Renewal journal processing failed. Restart the privacy request.', 'bono-arm-api' ) );
 	}
 
 	/** Preserve deduplication keys while removing terminal journal personal details. */
